@@ -7,6 +7,8 @@ import batchRoutes from "./routes/batches.js";
 import analyticsRoutes from "./routes/analytics.js";
 import ngoRoutes from "./routes/ngos.js";
 import donationRoutes from "./routes/donations.js";
+import suggestionRoutes from "./routes/suggestions.js";
+import recipeRoutes from "./routes/recipes.js";
 
 const app = express();
 app.use(cors());
@@ -19,6 +21,8 @@ app.use("/api/batches", batchRoutes);
 app.use("/api/analytics", analyticsRoutes);
 app.use("/api/ngos", ngoRoutes);
 app.use("/api/donations", donationRoutes);
+app.use("/api/suggestions", suggestionRoutes);
+app.use("/api/recipes", recipeRoutes);
 
 const PORT = process.env.PORT || 4000;
 app.listen(PORT, () => console.log(`API running on http://localhost:${PORT}`));
