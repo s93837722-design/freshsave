@@ -1,0 +1,183 @@
+renderLayout("inventory");
+
+const PAGE_SIZE = 5;
+let foods = [];
+let currentPage = 1;
+let pendingAction = null; // what to run when the user clicks "Yes" in the dialog
+
+// --- Demo foods (kept here for now; same shape as GET /api/foods) ---
+function daysFromToday(n) {
+  const d = new Date();
+  d.setDate(d.getDate() + n);
+  return d.toISOString().split("T")[0];
+}
+const DEMO_FOODS = [
+  { id: 1, name: "Milk", emoji: "🥛", category: "Dairy", quantity: 1, unit: "L", purchase_date: daysFromToday(-4), expiry_date: daysFromToday(2), price: 60 },
+  { id: 2, name: "Lettuce", emoji: "🥬", category: "Vegetables", quantity: 1, unit: "pcs", purchase_date: daysFromToday(-3), expiry_date: daysFromToday(3), price: 40 },
+  { id: 3, name: "Bread", emoji: "🍞", category: "Bakery", quantity: 1, unit: "pack", purchase_date: daysFromToday(-2), expiry_date: daysFromToday(4), price: 45 },
+  { id: 4, name: "Yogurt", emoji: "🥣", category: "Dairy", quantity: 500, unit: "g", purchase_date: daysFromToday(-5), expiry_date: daysFromToday(5), price: 55 },
+  { id: 5, name: "Tomatoes", emoji: "🍅", category: "Vegetables", quantity: 1, unit: "kg", purchase_date: daysFromToday(-6), expiry_date: daysFromToday(1), price: 50 },
+  { id: 6, name: "Rice", emoji: "🍚", category: "Grains", quantity: 5, unit: "kg", purchase_date: daysFromToday(-30), expiry_date: daysFromToday(150), price: 400 },
+  { id: 7, name: "Apples", emoji: "🍎", category: "Fruits", quantity: 6, unit: "pcs", purchase_date: daysFromToday(-8), expiry_date: daysFromToday(9), price: 180 },
+  { id: 8, name: "Chicken", emoji: "🍗", category: "Meat", quantity: 500, unit: "g", purchase_date: daysFromToday(-5), expiry_date: daysFromToday(-1), price: 220 },
+  { id: 9, name: "Frozen Peas", emoji: "🫛", category: "Frozen food", quantity: 1, unit: "pack", purchase_date: daysFromToday(-20), expiry_date: daysFromToday(60), price: 90 }
+];
+
+// --- Helpers ---
+function daysLeft(expiry) {
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const exp = new Date(expiry); exp.setHours(0, 0, 0, 0);
+  return Math.round((exp - today) / 86400000);
+}
+
+// --- Load data ---
+async function loadFoods() {
+    if (DEMO_MODE) {
+        const added = JSON.parse(localStorage.getItem("demoFoods") || "[]");
+    const edits = JSON.parse(localStorage.getItem("demoEdits") || "{}");
+    foods = structuredClone(DEMO_FOODS).concat(added).map(f => ({ ...f, ...(edits[f.id] || {}) }));
+  } else {
+    const data = await apiGet("/foods");
+    if (!data) return;
+    foods = data.foods || data; // accepts {foods: [...]} or [...]
+  }
+  foods.forEach(f => { f.days = daysLeft(f.expiry_date); f.status = getStatus(f.days); });
+  render();
+}
+
+// --- Filter + sort ---
+function getVisibleFoods() {
+  const q = document.getElementById("searchInput").value.trim().toLowerCase();
+  const cat = document.getElementById("categoryFilter").value;
+  const st = document.getElementById("statusFilter").value;
+  const sort = document.getElementById("sortSelect").value;
+
+  let list = foods.filter(f =>
+    f.name.toLowerCase().includes(q) &&
+    (!cat || f.category === cat) &&
+    (!st || f.status.label === st)
+  );
+
+  list.sort((a, b) => {
+    if (sort === "name") return a.name.localeCompare(b.name);
+    if (sort === "purchase") return new Date(b.purchase_date) - new Date(a.purchase_date);
+    if (sort === "price") return b.price - a.price;
+    return a.days - b.days; // expiry: soonest first
+  });
+  return list;
+}
+
+// --- Render ---
+function render() {
+  renderSummary();
+  renderTable();
+  lucide.createIcons();
+}
+
+function renderSummary() {
+  const count = label => foods.filter(f => f.status.label === label).length;
+  const cards = [
+    { label: "Total items", value: foods.length, icon: "package", color: "green" },
+    { label: "Expiring soon", value: count("Expiring Soon") + count("Urgent"), icon: "clock", color: "orange" },
+    { label: "Expired", value: count("Expired"), icon: "alert-triangle", color: "red" },
+    { label: "Fresh", value: count("Fresh"), icon: "check-circle", color: "blue" }
+  ];
+  document.getElementById("invSummary").innerHTML = cards.map(c => `
+    <div class="col-6 col-lg-3">
+      <div class="card-fs hoverable">
+        <div class="stat-icon ${c.color} mb-2"><i data-lucide="${c.icon}"></i></div>
+        <div class="stat-number">${c.value}</div>
+        <div class="stat-label">${c.label}</div>
+      </div>
+    </div>`).join("");
+}
+function foodThumb(f) {
+  if (f.image_url) return `<img src="${f.image_url}" alt="${f.name}">`;
+  return f.emoji || "🍽️";
+}
+function renderTable() {
+  const list = getVisibleFoods();
+  const totalPages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
+  if (currentPage > totalPages) currentPage = totalPages;
+  const pageItems = list.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+
+  const body = document.getElementById("inventoryBody");
+  const empty = document.getElementById("emptyBox");
+
+  if (list.length === 0) {
+    body.innerHTML = "";
+    empty.innerHTML = `<div class="empty-state">🧺 No food items match your search.</div>`;
+  } else {
+    empty.innerHTML = "";
+    body.innerHTML = pageItems.map(f => `
+      <tr>
+        <td>
+          <div class="d-flex align-items-center gap-2">
+            <div class="food-img">${f.emoji || "🍽️"}</div>
+            <strong>${f.name}</strong>
+          </div>
+        </td>
+        <td>${f.category}</td>
+        <td>${f.quantity} ${f.unit}</td>
+        <td>${formatDate(f.purchase_date)}</td>
+        <td>${formatDate(f.expiry_date)}</td>
+        <td>${f.days < 0 ? "Expired" : f.days + " d"}</td>
+        <td><span class="badge-fs ${f.status.cls}">${f.status.label}</span></td>
+        <td class="text-end text-nowrap">
+          <a class="action-btn" href="donation-details.html?id=${f.id}" title="View"><i data-lucide="eye"></i></a>
+          <a class="action-btn" href="edit-food.html?id=${f.id}" title="Edit"><i data-lucide="pencil"></i></a>
+          <button class="action-btn" title="Mark consumed" onclick="askConfirm(${f.id}, 'consume')"><i data-lucide="check"></i></button>
+          <button class="action-btn" title="Mark wasted" onclick="askConfirm(${f.id}, 'waste')"><i data-lucide="trash-2"></i></button>
+          <button class="action-btn danger" title="Delete" onclick="askConfirm(${f.id}, 'delete')"><i data-lucide="x"></i></button>
+        </td>
+      </tr>`).join("");
+  }
+
+  document.getElementById("pageInfo").textContent =
+    list.length ? `Showing ${(currentPage - 1) * PAGE_SIZE + 1}-${Math.min(currentPage * PAGE_SIZE, list.length)} of ${list.length}` : "";
+
+  let buttons = `<button class="page-btn" ${currentPage === 1 ? "disabled" : ""} onclick="goToPage(${currentPage - 1})">‹</button>`;
+  for (let p = 1; p <= totalPages; p++) {
+    buttons += `<button class="page-btn ${p === currentPage ? "active" : ""}" onclick="goToPage(${p})">${p}</button>`;
+  }
+  buttons += `<button class="page-btn" ${currentPage === totalPages ? "disabled" : ""} onclick="goToPage(${currentPage + 1})">›</button>`;
+  document.getElementById("pagination").innerHTML = buttons;
+}
+
+function goToPage(p) { currentPage = p; renderTable(); lucide.createIcons(); }
+
+// --- Confirm dialog + actions ---
+const ACTIONS = {
+  consume: { title: "Mark as consumed?", text: "This item will be removed from your inventory and counted as eaten.", api: id => apiPost(`/foods/${id}/consume`), toast: "Marked as consumed 🌱" },
+  waste: { title: "Mark as wasted?", text: "This will be recorded in your waste analytics.", api: id => apiPost(`/foods/${id}/waste`), toast: "Marked as wasted" },
+  delete: { title: "Delete this item?", text: "This cannot be undone.", api: id => apiRequest(`/foods/${id}`, { method: "DELETE" }), toast: "Item deleted" }
+};
+
+function askConfirm(id, type) {
+  const a = ACTIONS[type];
+  document.getElementById("confirmTitle").textContent = a.title;
+  document.getElementById("confirmText").textContent = a.text;
+  pendingAction = async () => {
+    if (!DEMO_MODE) {
+      const result = await a.api(id);
+      if (!result) return;
+    }
+    foods = foods.filter(f => f.id !== id);
+    render();
+    showToast(a.toast);
+  };
+  bootstrap.Modal.getOrCreateInstance(document.getElementById("confirmModal")).show();
+}
+
+document.getElementById("confirmYes").addEventListener("click", async () => {
+  bootstrap.Modal.getInstance(document.getElementById("confirmModal")).hide();
+  if (pendingAction) await pendingAction();
+  pendingAction = null;
+})
+
+// --- Re-render when filters change ---
+["searchInput", "categoryFilter", "statusFilter", "sortSelect"].forEach(id => {
+  document.getElementById(id).addEventListener("input", () => { currentPage = 1; renderTable(); lucide.createIcons(); });
+});
+
+loadFoods();
