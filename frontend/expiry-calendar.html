@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Expiry Calendar | FoodSaver</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/inventory.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <style>
+    .cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .cal-title { font-size: 1.25rem; font-weight: 700; margin: 0; }
+    .cal-nav button { border: 1px solid #d9d9d0; background: #fff; border-radius: 10px; padding: 6px 12px; font-weight: 600; }
+    .cal-nav button:hover { background: #e8f3ec; }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+    .cal-dow { text-align: center; font-size: .8rem; font-weight: 700; color: #6b7a70; padding: 6px 0; }
+    .cal-cell { min-height: 92px; border: 1px solid #e6e6dc; border-radius: 12px; padding: 6px; background: #fff; cursor: pointer; overflow: hidden; transition: .15s; }
+    .cal-cell:hover { border-color: #2e7d4f; box-shadow: 0 2px 10px rgba(46,125,79,.15); }
+    .cal-cell.other { background: #faf8f2; opacity: .55; }
+    .cal-cell.today { border: 2px solid #2e7d4f; }
+    .cal-cell.selected { background: #e8f3ec; border-color: #2e7d4f; }
+    .cal-num { font-size: .85rem; font-weight: 700; }
+    .chip { display: block; font-size: .7rem; padding: 1px 6px; border-radius: 6px; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #fff; }
+    .chip.red { background: #d64545; }
+    .chip.orange { background: #e8892b; }
+    .chip.green { background: #2e9d5f; }
+    .more { font-size: .7rem; color: #6b7a70; margin-top: 2px; }
+    .legend span { display: inline-flex; align-items: center; gap: 6px; margin-right: 16px; font-size: .85rem; }
+    .legend i { width: 12px; height: 12px; border-radius: 4px; display: inline-block; }
+    .day-item { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid #eee; }
+    .day-item:last-child { border-bottom: 0; }
+    .day-emoji { font-size: 1.6rem; }
+    @media (max-width: 640px) { .cal-cell { min-height: 60px; } .chip { display: none; } }
+  </style>
+</head>
+<body>
+  <div id="sidebar-root"></div>
+  <div class="main-area">
+    <div id="topbar-root"></div>
+    <main class="content">
+      <div class="mb-4">
+        <h1 class="page-title">Expiry Calendar</h1>
+        <p class="page-subtitle">See which food expires on which day. Click a date for details.</p>
+      </div>
+
+      <div class="row g-4">
+        <div class="col-lg-8">
+          <div class="card-fs">
+            <div class="cal-head">
+              <h2 class="cal-title" id="calTitle"></h2>
+              <div class="cal-nav">
+                <button id="prevBtn">‹</button>
+                <button id="todayBtn">Today</button>
+                <button id="nextBtn">›</button>
+              </div>
+            </div>
+            <div class="cal-grid" id="calGrid"></div>
+            <div class="legend mt-3">
+              <span><i style="background:#d64545"></i>Expired</span>
+              <span><i style="background:#e8892b"></i>Within 3 days</span>
+              <span><i style="background:#2e9d5f"></i>Fresh</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-lg-4">
+          <div class="card-fs">
+            <h3 class="h6 fw-bold mb-3" id="panelTitle">Next to expire</h3>
+            <div id="panelBody"></div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0"></script>
+  <script src="js/config.js"></script>
+  <script src="js/guard.js"></script>
+  <script src="js/demo-data.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/food-store.js"></script>
+  <script src="js/expiry-calendar.js"></script>
+</body>
+</html>

@@ -1,16 +1,18 @@
 renderLayout("inventory");
 
-const PAGE_SIZE = 5;
+const PAGE_SIZE = 10;
 let foods = [];
 let currentPage = 1;
-let pendingAction = null; // what to run when the user clicks "Yes" in the dialog
+let pendingAction = null;
 
-// --- Demo foods (kept here for now; same shape as GET /api/foods) ---
 function daysFromToday(n) {
   const d = new Date();
   d.setDate(d.getDate() + n);
-  return d.toISOString().split("T")[0];
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${d.getFullYear()}-${m}-${day}`;
 }
+
 const DEMO_FOODS = [
   { id: 1, name: "Milk", emoji: "🥛", category: "Dairy", quantity: 1, unit: "L", purchase_date: daysFromToday(-4), expiry_date: daysFromToday(2), price: 60 },
   { id: 2, name: "Lettuce", emoji: "🥬", category: "Vegetables", quantity: 1, unit: "pcs", purchase_date: daysFromToday(-3), expiry_date: daysFromToday(3), price: 40 },
@@ -23,36 +25,60 @@ const DEMO_FOODS = [
   { id: 9, name: "Frozen Peas", emoji: "🫛", category: "Frozen food", quantity: 1, unit: "pack", purchase_date: daysFromToday(-20), expiry_date: daysFromToday(60), price: 90 }
 ];
 
-// --- Helpers ---
 function daysLeft(expiry) {
   const today = new Date(); today.setHours(0, 0, 0, 0);
-  const exp = new Date(expiry); exp.setHours(0, 0, 0, 0);
+  const exp = new Date(expiry + "T00:00:00"); exp.setHours(0, 0, 0, 0);
   return Math.round((exp - today) / 86400000);
 }
 
-// --- Load data ---
-async function loadFoods() {
-    if (DEMO_MODE) {
-        const added = JSON.parse(localStorage.getItem("demoFoods") || "[]");
-    const edits = JSON.parse(localStorage.getItem("demoEdits") || "{}");
-    foods = structuredClone(DEMO_FOODS).concat(added).map(f => ({ ...f, ...(edits[f.id] || {}) }));
-  } else {
-    const data = await apiGet("/foods");
-    if (!data) return;
-    foods = data.foods || data; // accepts {foods: [...]} or [...]
+function readStore(key, fallback) {
+  try {
+    const value = JSON.parse(localStorage.getItem(key));
+    return value ?? fallback;
+  } catch (err) {
+    return fallback;
   }
-  foods.forEach(f => { f.days = daysLeft(f.expiry_date); f.status = getStatus(f.days); });
-  render();
 }
 
-// --- Filter + sort ---
+async function loadFoods() {
+  try {
+    if (DEMO_MODE) {
+      const added = readStore("demoFoods", []);
+      const edits = readStore("demoEdits", {});
+      foods = DEMO_FOODS.concat(Array.isArray(added) ? added : [])
+        .map(f => ({ ...f, ...(edits[f.id] || {}) }));
+    } else {
+      const data = await apiGet("/foods");
+      if (!data) return;
+      foods = data.foods || data;
+    }
+
+    // Accept items saved with older field names
+    foods = foods.map(f => ({
+      ...f,
+      purchase_date: f.purchase_date || f.purchaseDate || daysFromToday(0),
+      expiry_date: f.expiry_date || f.expiryDate,
+      category: f.category || "Other",
+      unit: f.unit || "pcs",
+      quantity: f.quantity ?? 1
+    })).filter(f => f && f.name && f.expiry_date);
+
+    foods.forEach(f => { f.days = daysLeft(f.expiry_date); f.status = getStatus(f.days); });
+    render();
+  } catch (err) {
+    document.getElementById("emptyBox").innerHTML =
+      `<div class="alert alert-danger">Could not load inventory: ${err.message}</div>`;
+    console.error(err);
+  }
+}
+
 function getVisibleFoods() {
   const q = document.getElementById("searchInput").value.trim().toLowerCase();
   const cat = document.getElementById("categoryFilter").value;
   const st = document.getElementById("statusFilter").value;
   const sort = document.getElementById("sortSelect").value;
 
-  let list = foods.filter(f =>
+  const list = foods.filter(f =>
     f.name.toLowerCase().includes(q) &&
     (!cat || f.category === cat) &&
     (!st || f.status.label === st)
@@ -61,13 +87,12 @@ function getVisibleFoods() {
   list.sort((a, b) => {
     if (sort === "name") return a.name.localeCompare(b.name);
     if (sort === "purchase") return new Date(b.purchase_date) - new Date(a.purchase_date);
-    if (sort === "price") return b.price - a.price;
-    return a.days - b.days; // expiry: soonest first
+    if (sort === "price") return (b.price || 0) - (a.price || 0);
+    return a.days - b.days;
   });
   return list;
 }
 
-// --- Render ---
 function render() {
   renderSummary();
   renderTable();
@@ -91,10 +116,12 @@ function renderSummary() {
       </div>
     </div>`).join("");
 }
+
 function foodThumb(f) {
   if (f.image_url) return `<img src="${f.image_url}" alt="${f.name}">`;
   return f.emoji || "🍽️";
 }
+
 function renderTable() {
   const list = getVisibleFoods();
   const totalPages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
@@ -113,7 +140,7 @@ function renderTable() {
       <tr>
         <td>
           <div class="d-flex align-items-center gap-2">
-            <div class="food-img">${f.emoji || "🍽️"}</div>
+            <div class="food-img">${foodThumb(f)}</div>
             <strong>${f.name}</strong>
           </div>
         </td>
@@ -124,7 +151,7 @@ function renderTable() {
         <td>${f.days < 0 ? "Expired" : f.days + " d"}</td>
         <td><span class="badge-fs ${f.status.cls}">${f.status.label}</span></td>
         <td class="text-end text-nowrap">
-          <a class="action-btn" href="donation-details.html?id=${f.id}" title="View"><i data-lucide="eye"></i></a>
+          <a class="action-btn" href="edit-food.html?id=${f.id}" title="View / Edit"><i data-lucide="eye"></i></a>
           <a class="action-btn" href="edit-food.html?id=${f.id}" title="Edit"><i data-lucide="pencil"></i></a>
           <button class="action-btn" title="Mark consumed" onclick="askConfirm(${f.id}, 'consume')"><i data-lucide="check"></i></button>
           <button class="action-btn" title="Mark wasted" onclick="askConfirm(${f.id}, 'waste')"><i data-lucide="trash-2"></i></button>
@@ -146,7 +173,6 @@ function renderTable() {
 
 function goToPage(p) { currentPage = p; renderTable(); lucide.createIcons(); }
 
-// --- Confirm dialog + actions ---
 const ACTIONS = {
   consume: { title: "Mark as consumed?", text: "This item will be removed from your inventory and counted as eaten.", api: id => apiPost(`/foods/${id}/consume`), toast: "Marked as consumed 🌱" },
   waste: { title: "Mark as wasted?", text: "This will be recorded in your waste analytics.", api: id => apiPost(`/foods/${id}/waste`), toast: "Marked as wasted" },
@@ -161,6 +187,9 @@ function askConfirm(id, type) {
     if (!DEMO_MODE) {
       const result = await a.api(id);
       if (!result) return;
+    } else {
+      const added = readStore("demoFoods", []);
+      localStorage.setItem("demoFoods", JSON.stringify(added.filter(f => f.id !== id)));
     }
     foods = foods.filter(f => f.id !== id);
     render();
@@ -173,9 +202,8 @@ document.getElementById("confirmYes").addEventListener("click", async () => {
   bootstrap.Modal.getInstance(document.getElementById("confirmModal")).hide();
   if (pendingAction) await pendingAction();
   pendingAction = null;
-})
+});
 
-// --- Re-render when filters change ---
 ["searchInput", "categoryFilter", "statusFilter", "sortSelect"].forEach(id => {
   document.getElementById(id).addEventListener("input", () => { currentPage = 1; renderTable(); lucide.createIcons(); });
 });

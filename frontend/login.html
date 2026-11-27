@@ -1,0 +1,50 @@
+@'
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Login | FoodSaver</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="css/auth.css">
+</head>
+<body class="auth-body">
+  <div class="auth-wrap">
+    <section class="auth-hero">
+      <div class="auth-logo">🌱 FoodSaver</div>
+      <h1>Stop wasting food.<br>Start saving money.</h1>
+      <p>Track expiry dates, get reminders, and use your food before it goes bad.</p>
+      <ul>
+        <li>⏰ Expiry alerts before food spoils</li>
+        <li>🍽️ "Consume first" suggestions</li>
+        <li>🤝 Donate surplus food</li>
+      </ul>
+    </section>
+    <section class="auth-card">
+      <h2>Welcome back</h2>
+      <p class="text-muted">Log in to manage your food.</p>
+      <form id="loginForm" novalidate>
+        <div class="mb-3">
+          <label for="email" class="form-label">Email</label>
+          <input type="email" id="email" class="form-control" autocomplete="email">
+          <div class="invalid-feedback">Enter a valid email address.</div>
+        </div>
+        <div class="mb-3">
+          <label for="password" class="form-label">Password</label>
+          <div class="input-group">
+            <input type="password" id="password" class="form-control" autocomplete="current-password">
+            <button type="button" class="btn btn-outline-secondary" id="togglePw">Show</button>
+            <div class="invalid-feedback">Enter your password.</div>
+          </div>
+        </div>
+        <div class="alert alert-danger d-none" id="formError"></div>
+        <button type="submit" class="btn auth-btn w-100" id="submitBtn">Log in</button>
+      </form>
+      <p class="mt-3 mb-0 text-center">New here? <a href="register.html">Create an account</a></p>
+    </section>
+  </div>
+  <script src="js/config.js"></script>
+  <script src="js/auth.js"></script>
+</body>
+</html>
+'@ | Set-Content -Path "frontend\login.html" -Encoding utf8
