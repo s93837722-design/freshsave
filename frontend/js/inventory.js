@@ -173,7 +173,7 @@ document.getElementById("confirmYes").addEventListener("click", async () => {
   bootstrap.Modal.getInstance(document.getElementById("confirmModal")).hide();
   if (pendingAction) await pendingAction();
   pendingAction = null;
-});
+})
 
 // --- Re-render when filters change ---
 ["searchInput", "categoryFilter", "statusFilter", "sortSelect"].forEach(id => {
