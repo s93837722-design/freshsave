@@ -1,0 +1,67 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Store {
+  id      Int     @id @default(autoincrement())
+  name    String
+  address String?
+  users   User[]
+  batches Batch[]
+}
+
+model User {
+  id       Int    @id @default(autoincrement())
+  email    String @unique
+  password String
+  role     String @default("STAFF") // MANAGER | STAFF | NGO
+  storeId  Int?
+  store    Store? @relation(fields: [storeId], references: [id])
+}
+
+model Product {
+  id       Int     @id @default(autoincrement())
+  barcode  String  @unique
+  name     String
+  category String?
+  imageUrl String?
+  batches  Batch[]
+}
+
+model Batch {
+  id         Int        @id @default(autoincrement())
+  productId  Int
+  storeId    Int
+  quantity   Int
+  expiryDate DateTime
+  price      Float?
+  status     String     @default("ACTIVE") // ACTIVE | SOLD | DONATED | EXPIRED
+  createdAt  DateTime   @default(now())
+  product    Product    @relation(fields: [productId], references: [id])
+  store      Store      @relation(fields: [storeId], references: [id])
+  donations  Donation[]
+}
+
+model Ngo {
+  id        Int        @id @default(autoincrement())
+  name      String
+  contact   String
+  address   String
+  donations Donation[]
+}
+
+model Donation {
+  id        Int      @id @default(autoincrement())
+  batchId   Int
+  ngoId     Int
+  quantity  Int
+  status    String   @default("REQUESTED") // REQUESTED | ACCEPTED | PICKED_UP
+  createdAt DateTime @default(now())
+  batch     Batch    @relation(fields: [batchId], references: [id])
+  ngo       Ngo      @relation(fields: [ngoId], references: [id])
+}
