@@ -1,0 +1,40 @@
+/* Hero "food saved" card */
+.saved-card {
+  background: linear-gradient(135deg, var(--green-700), var(--green-500));
+  color: #fff; border-radius: var(--radius); padding: 28px; display: flex;
+  align-items: center; justify-content: space-between; gap: 16px; height: 100%;
+}
+.saved-card h3 { font-size: 1.4rem; margin: 0 0 6px; }
+.saved-card p { margin: 0; opacity: 0.9; }
+.saved-emoji { font-size: 4rem; }
+
+/* Stat cards */
+.stat-card { display: flex; align-items: center; gap: 16px; }
+.stat-icon { width: 52px; height: 52px; border-radius: 14px; display: flex; align-items: center; justify-content: center; }
+.stat-icon.green { background: var(--green-100); color: var(--green-500); }
+.stat-icon.orange { background: #fdeccf; color: var(--orange); }
+.stat-icon.blue { background: #dcecf9; color: #2f7bbf; }
+.stat-icon.red { background: #fbdada; color: var(--red); }
+.stat-number { font-size: 1.8rem; font-weight: 700; line-height: 1; }
+.stat-label { color: var(--muted); font-size: 0.88rem; }
+.trend { font-size: 0.78rem; font-weight: 600; }
+.trend.up { color: #247a42; }
+.trend.down { color: var(--red); }
+
+/* Food rows */
+.food-row { display: flex; align-items: center; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+.food-row:last-child { border-bottom: 0; }
+.food-img { width: 48px; height: 48px; border-radius: 12px; background: var(--green-100); display: flex; align-items: center; justify-content: center; font-size: 1.6rem; flex-shrink: 0; }
+.food-info { flex: 1; min-width: 0; }
+.food-name { font-weight: 600; }
+.food-meta { color: var(--muted); font-size: 0.82rem; }
+
+/* Priority score circle */
+.score { width: 46px; height: 46px; border-radius: 50%; border: 4px solid var(--green-500); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.85rem; flex-shrink: 0; }
+.score.high { border-color: var(--red); }
+.score.medium { border-color: var(--orange); }
+
+/* Quick actions */
+.quick-btn { display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: 12px; background: var(--cream); color: var(--text); font-weight: 500; margin-bottom: 10px; transition: all 0.2s; }
+.quick-btn:hover { background: var(--green-100); color: var(--green-700); transform: translateX(4px); }
+.chart-wrap { position: relative; height: 260px; }
