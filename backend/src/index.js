@@ -10,6 +10,7 @@ import donationRoutes from "./routes/donations.js";
 import suggestionRoutes from "./routes/suggestions.js";
 import recipeRoutes from "./routes/recipes.js";
 import statsRoutes from "./routes/stats.js";
+import { startJobs } from "./jobs.js";
 
 const app = express();
 app.use(cors());
@@ -27,4 +28,7 @@ app.use("/api/recipes", recipeRoutes);
 app.use("/api/stats", statsRoutes);
 
 const PORT = process.env.PORT || 4000;
-app.listen(PORT, () => console.log(`API running on http://localhost:${PORT}`));
+app.listen(PORT, () => {
+  console.log(`API running on http://localhost:${PORT}`);
+  startJobs();
+});
