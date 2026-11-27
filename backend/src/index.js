@@ -5,6 +5,8 @@ import authRoutes from "./routes/auth.js";
 import productRoutes from "./routes/products.js";
 import batchRoutes from "./routes/batches.js";
 import analyticsRoutes from "./routes/analytics.js";
+import ngoRoutes from "./routes/ngos.js";
+import donationRoutes from "./routes/donations.js";
 
 const app = express();
 app.use(cors());
@@ -15,6 +17,8 @@ app.use("/api/auth", authRoutes);
 app.use("/api/products", productRoutes);
 app.use("/api/batches", batchRoutes);
 app.use("/api/analytics", analyticsRoutes);
+app.use("/api/ngos", ngoRoutes);
+app.use("/api/donations", donationRoutes);
 
 const PORT = process.env.PORT || 4000;
 app.listen(PORT, () => console.log(`API running on http://localhost:${PORT}`));
