@@ -19,7 +19,7 @@ function daysLeft(date) {
 // Data for the expiry bar chart
 router.get("/expiry-buckets", async (req, res) => {
   const batches = await prisma.batch.findMany({
-    where: { storeId: req.user.storeId, status: "ACTIVE" },
+       where: { storeId: req.user.storeId, status: { in: ["ACTIVE", "EXPIRED"] } },
     select: { quantity: true, expiryDate: true },
   });
 
