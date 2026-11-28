@@ -16,6 +16,11 @@ const STORE_DEMO_FOODS = [
   { id: 9, name: "Frozen Peas", emoji: "🫛", category: "Frozen food", quantity: 1, unit: "pack", purchase_date: isoFromToday(-20), expiry_date: isoFromToday(60), price: 90 }
 ];
 
+const CATEGORY_EMOJI = {
+  Dairy: "🥛", Vegetables: "🥬", Bakery: "🍞", Grains: "🍚", Fruits: "🍎",
+  Meat: "🍗", "Frozen food": "🫛", Beverages: "🥤", Snacks: "🍿"
+};
+
 function storeRead(key, fallback) {
   try {
     const v = JSON.parse(localStorage.getItem(key));
@@ -31,9 +36,102 @@ function storeDaysLeft(expiry) {
   return Math.round((exp - today) / 86400000);
 }
 
+// ---------- Real backend helpers ----------
+
+// Sends the token with every request. Goes to login on 401.
+async function realFetch(path, options = {}) {
+  const token = localStorage.getItem("fsToken");
+  const res = await fetch(API_BASE_URL + path, {
+    ...options,
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: "Bearer " + token,
+      ...(options.headers || {})
+    }
+  });
+  if (res.status === 401) {
+    localStorage.removeItem("fsToken");
+    localStorage.removeItem("demoUser");
+    window.location.replace("login.html");
+    throw new Error("Please log in again.");
+  }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const msg = typeof data.error === "string" ? data.error : "Request failed (" + res.status + ")";
+    throw new Error(msg);
+  }
+  return data;
+}
+
+// Her batch -> the food shape your pages already use
+function batchToFood(b) {
+  const p = b.product || {};
+  const category = p.category || "Other";
+  return {
+    id: b.id,
+    name: p.name || "Unknown",
+    barcode: b.barcode || p.barcode,
+    emoji: CATEGORY_EMOJI[category] || "🍽️",
+    category,
+    quantity: b.quantity,
+    unit: "pcs",
+    purchase_date: (b.createdAt || "").slice(0, 10) || isoFromToday(0),
+    expiry_date: String(b.expiryDate || "").slice(0, 10),
+    price: b.price ?? 0,
+    status: b.status
+  };
+}
+
+function makeBarcode(name) {
+  const code = String(name).toUpperCase().replace(/[^A-Z0-9]/g, "");
+  return "MANUAL-" + (code || "ITEM");
+}
+
+// Add Food: create the product if needed, then the batch
+async function createRealFood({ name, barcode, category, quantity, expiry_date, price }) {
+  const code = barcode || makeBarcode(name);
+  try {
+    await realFetch("/products/" + encodeURIComponent(code));
+  } catch (e) {
+    await realFetch("/products", {
+      method: "POST",
+      body: JSON.stringify({ barcode: code, name, category: category || undefined })
+    });
+  }
+  const body = {
+    barcode: code,
+    quantity: Math.max(1, Math.round(Number(quantity) || 1)),
+    expiryDate: expiry_date
+  };
+  if (Number(price) > 0) body.price = Number(price);
+  return realFetch("/batches", { method: "POST", body: JSON.stringify(body) });
+}
+
+// Edit: quantity and price only (her update route)
+function updateRealFood(id, changes) {
+  const body = {};
+  if (changes.quantity !== undefined) body.quantity = Math.max(0, Math.round(Number(changes.quantity)));
+  if (Number(changes.price) > 0) body.price = Number(changes.price);
+  return realFetch("/batches/" + id, { method: "PATCH", body: JSON.stringify(body) });
+}
+
+// Consume -> SOLD, Waste -> EXPIRED, Donate -> DONATED
+function setRealFoodStatus(id, status) {
+  return realFetch("/batches/" + id, { method: "PATCH", body: JSON.stringify({ status }) });
+}
+
+function deleteRealFood(id) {
+  return realFetch("/batches/" + id, { method: "DELETE" });
+}
+
+// ---------- Main loader ----------
+
 async function loadAllFoods() {
   let foods = [];
-  if (DEMO_MODE) {
+  if (typeof FOODS_REAL !== "undefined" && FOODS_REAL) {
+    const batches = await realFetch("/batches");
+    foods = (Array.isArray(batches) ? batches : []).map(batchToFood);
+  } else if (DEMO_MODE) {
     const added = storeRead("demoFoods", []);
     const edits = storeRead("demoEdits", {});
     foods = STORE_DEMO_FOODS.concat(Array.isArray(added) ? added : [])

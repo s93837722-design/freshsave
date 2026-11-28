@@ -1,4 +1,3 @@
-
 const field = id => document.getElementById(id);
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -17,21 +16,35 @@ document.querySelectorAll("input").forEach(el =>
   el.addEventListener("input", () => el.classList.remove("is-invalid"))
 );
 
+// Calls her API. Her errors come back under the key "error".
 async function postAuth(path, body) {
   try {
     const res = await fetch(API_BASE_URL + path, {
       method: "POST",
-      credentials: "include",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body)
     });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.message || "Something went wrong.");
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      const msg = typeof data.error === "string" ? data.error : "Please check your details and try again.";
+      throw new Error(msg);
+    }
     return data;
   } catch (err) {
-    showError(err.message || "Network error. Is the server running?");
+    showError(err.message === "Failed to fetch"
+      ? "Cannot reach the server. Is it running on port 5000?"
+      : err.message);
     return null;
   }
+}
+
+// Save the login so every page knows who you are
+function saveSession(data, displayName) {
+  localStorage.setItem("fsToken", data.token);
+  const email = (data.user && data.user.email) || "";
+  const name = displayName || localStorage.getItem("fsDisplayName") || email.split("@")[0] || "User";
+  localStorage.setItem("fsDisplayName", name);
+  localStorage.setItem("demoUser", JSON.stringify({ name, email, role: data.user && data.user.role }));
 }
 
 // ---------- LOGIN ----------
@@ -58,7 +71,10 @@ if (loginForm) {
     field("submitBtn").textContent = "Logging in...";
     let success = false;
 
-    if (DEMO_MODE) {
+    if (AUTH_REAL) {
+      const data = await postAuth("/auth/login", { email, password });
+      if (data && data.token) { saveSession(data); success = true; }
+    } else {
       const users = JSON.parse(localStorage.getItem("demoUsers") || "[]");
       const user = users.find(u => u.email === email && u.password === password);
       if (user) {
@@ -67,8 +83,6 @@ if (loginForm) {
       } else {
         showError("Wrong email or password.");
       }
-    } else {
-      success = !!(await postAuth("/auth/login", { email, password }));
     }
 
     if (success) window.location.href = "dashboard.html";
@@ -114,7 +128,18 @@ if (registerForm) {
     field("submitBtn").textContent = "Creating...";
     let success = false;
 
-    if (DEMO_MODE) {
+    if (AUTH_REAL) {
+      // The backend has no "name" field. We use it as the store name
+      // and keep it in the browser to show in the top bar.
+      const data = await postAuth("/auth/register", {
+        email, password, role: "MANAGER", storeName: name
+      });
+      if (data) {
+        let session = data;
+        if (!session.token) session = await postAuth("/auth/login", { email, password });
+        if (session && session.token) { saveSession(session, name); success = true; }
+      }
+    } else {
       const users = JSON.parse(localStorage.getItem("demoUsers") || "[]");
       if (users.some(u => u.email === email)) {
         showError("An account with this email already exists.");
@@ -124,8 +149,6 @@ if (registerForm) {
         localStorage.setItem("demoUser", JSON.stringify({ name, email }));
         success = true;
       }
-    } else {
-      success = !!(await postAuth("/auth/register", { name, email, password }));
     }
 
     if (success) window.location.href = "dashboard.html";

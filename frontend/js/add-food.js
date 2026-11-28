@@ -162,7 +162,23 @@ form.addEventListener("submit", async event => {
   if (newImageData) item.image_url = newImageData;
 
   let saved = true;
-  if (DEMO_MODE) {
+  if (typeof FOODS_REAL !== "undefined" && FOODS_REAL) {
+  // Real mode: her backend (creates the product, then the batch)
+  try {
+    await createRealFood({
+      name: item.name,
+      category: item.category,
+      quantity: item.quantity,
+      expiry_date: item.expiry_date,
+      price: item.price
+    });
+  } catch (err) {
+    const box = field("formError");
+    box.textContent = err.message || "Could not save. Is the server running?";
+    box.classList.remove("d-none");
+    saved = false;
+  }
+} else if (DEMO_MODE) {
     try {
       let list = [];
       try { list = JSON.parse(localStorage.getItem("demoFoods") || "[]"); } catch (e) { list = []; }

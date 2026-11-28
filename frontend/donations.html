@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Food Donations | FoodSaver</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/inventory.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <style>
+    .dn-stat { text-align: center; }
+    .dn-stat .num { font-size: 2rem; font-weight: 800; line-height: 1.1; color: #1f7a45; }
+    .dn-stat .lbl { color: #6b7a70; font-size: .9rem; }
+    .dn-item { display: flex; align-items: center; gap: 14px; padding: 12px 0; border-bottom: 1px solid #eee; }
+    .dn-item:last-child { border-bottom: 0; }
+    .dn-emoji { font-size: 2rem; width: 48px; text-align: center; }
+    .dn-btn { border: 0; background: #2e9d5f; color: #fff; border-radius: 10px; padding: 7px 14px; font-weight: 600; font-size: .85rem; text-decoration: none; display: inline-block; }
+    .dn-btn:hover { background: #1f7a45; color: #fff; }
+    .dn-btn.light { background: #fff; color: #1c2b22; border: 1px solid #d9d9d0; }
+    .dn-btn.light:hover { background: #e8f3ec; color: #1c2b22; }
+    .dn-btn.small { padding: 4px 10px; font-size: .78rem; }
+    .ngo { padding: 12px 0; border-bottom: 1px solid #eee; }
+    .ngo:last-child { border-bottom: 0; }
+    .ngo-tag { display: inline-block; background: #e8f3ec; color: #1f7a45; border-radius: 20px; padding: 1px 10px; font-size: .75rem; margin-right: 4px; }
+    .loc-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .loc-bar input { max-width: 320px; }
+  </style>
+</head>
+<body>
+  <div id="sidebar-root"></div>
+  <div class="main-area">
+    <div id="topbar-root"></div>
+    <main class="content">
+      <div class="mb-4">
+        <h1 class="page-title">Food Donations</h1>
+        <p class="page-subtitle">Give safe, near-expiry food to people who need it instead of wasting it.</p>
+      </div>
+
+      <div class="card-fs mb-4">
+        <div class="loc-bar">
+          <strong>📍 Your location:</strong>
+          <input type="text" id="locInput" class="form-control" placeholder="Type any city or area, e.g. Shivamogga">
+          <button class="dn-btn" id="locSave">Set location</button>
+          <button class="dn-btn light" id="locGps">Use my current location</button>
+        </div>
+        <div class="small text-muted mt-2" id="locNote"></div>
+      </div>
+
+      <div class="row g-3 mb-4" id="dnStats"></div>
+
+      <div class="row g-4">
+        <div class="col-lg-7">
+          <div class="card-fs mb-4">
+            <h3 class="h6 fw-bold mb-1">Good to donate</h3>
+            <p class="small text-muted">Food that is still safe and expires within 7 days.</p>
+            <div id="dnList"></div>
+          </div>
+          <div class="card-fs">
+            <h3 class="h6 fw-bold mb-2">My donations</h3>
+            <div id="dnHistory"></div>
+          </div>
+        </div>
+
+        <div class="col-lg-5">
+          <div class="card-fs">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <h3 class="h6 fw-bold mb-0">NGOs and food banks near <span id="locName"></span></h3>
+              <button class="dn-btn small" id="addNgoBtn">+ Add</button>
+            </div>
+            <p class="small text-muted">Add the real NGOs you know. They are saved on this device.</p>
+            <a class="dn-btn light small mb-2" id="mapLink" target="_blank" rel="noopener">🔎 Find more on Google Maps</a>
+            <div id="dnNgos"></div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Donate modal -->
+  <div class="modal fade" id="donateModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="donateTitle">Donate food</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label" for="dnNgo">Send to</label>
+            <select id="dnNgo" class="form-select"></select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="dnAddress">Pickup address <span class="text-danger">*</span></label>
+            <input type="text" id="dnAddress" class="form-control" placeholder="House no, street, area">
+            <div class="invalid-feedback">Please enter the pickup address.</div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="dnTime">Pickup time <span class="text-danger">*</span></label>
+            <input type="datetime-local" id="dnTime" class="form-control">
+            <div class="invalid-feedback">Choose a pickup time.</div>
+          </div>
+          <div class="mb-1">
+            <label class="form-label" for="dnNote">Note</label>
+            <textarea id="dnNote" class="form-control" rows="2" maxlength="200" placeholder="Anything the NGO should know"></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="dn-btn light" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" class="dn-btn" id="dnConfirm">Confirm donation</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add / edit NGO modal -->
+  <div class="modal fade" id="ngoModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="ngoTitle">Add NGO</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label" for="ngoName">Name <span class="text-danger">*</span></label>
+            <input type="text" id="ngoName" class="form-control" maxlength="60">
+            <div class="invalid-feedback">Enter the NGO name.</div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="ngoArea">Area or address</label>
+            <input type="text" id="ngoArea" class="form-control" maxlength="80" placeholder="e.g. Vinoba Nagar, Shivamogga">
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="ngoPhone">Phone</label>
+            <input type="tel" id="ngoPhone" class="form-control" maxlength="15" placeholder="e.g. 9876543210">
+          </div>
+          <div class="mb-1">
+            <label class="form-label" for="ngoTakes">What they accept (comma separated)</label>
+            <input type="text" id="ngoTakes" class="form-control" maxlength="80" placeholder="Cooked food, Vegetables, Bakery">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="dn-btn light" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" class="dn-btn" id="ngoSave">Save NGO</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0"></script>
+  <script src="js/config.js"></script>
+  <script src="js/guard.js"></script>
+  <script src="js/demo-data.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/food-store.js"></script>
+  <script src="js/donations.js"></script>
+</body>
+</html>

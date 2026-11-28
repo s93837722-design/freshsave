@@ -21,13 +21,12 @@
         <p class="page-subtitle">Track your food. Reduce waste. Make a difference.</p>
       </div>
 
-      <!-- Summary cards + saved card -->
       <div class="row g-3 mb-3">
         <div class="col-lg-4">
           <div class="saved-card">
             <div>
-              <h3>You saved <span id="savedKg">0</span> kg of food this month!</h3>
-              <p>Great job. Keep it up! 🌱</p>
+              <h3>You saved about <span id="savedKg">0</span> kg of food!</h3>
+              <p>Estimate based on items eaten or donated 🌱</p>
             </div>
             <div class="saved-emoji">🌍</div>
           </div>
@@ -37,7 +36,6 @@
         </div>
       </div>
 
-      <!-- Expiring soon + trend chart -->
       <div class="row g-3 mb-3">
         <div class="col-lg-7">
           <div class="card-fs">
@@ -47,13 +45,12 @@
         </div>
         <div class="col-lg-5">
           <div class="card-fs">
-            <h2 class="card-title-fs">Food Waste Trend</h2>
+            <h2 class="card-title-fs">Stock by Time Left</h2>
             <div class="chart-wrap"><canvas id="trendChart"></canvas></div>
           </div>
         </div>
       </div>
 
-      <!-- Consume first + quick actions -->
       <div class="row g-3">
         <div class="col-lg-8">
           <div class="card-fs">
@@ -65,7 +62,7 @@
           <div class="card-fs">
             <h2 class="card-title-fs">Quick Actions</h2>
             <a class="quick-btn" href="add-food.html"><i data-lucide="plus-circle"></i> Add Food</a>
-            <a class="quick-btn" href="expiry.html"><i data-lucide="calendar-days"></i> View Calendar</a>
+            <a class="quick-btn" href="expiry-calendar.html"><i data-lucide="calendar-days"></i> View Calendar</a>
             <a class="quick-btn" href="donations.html"><i data-lucide="heart-handshake"></i> Explore Donations</a>
             <a class="quick-btn" href="analytics.html"><i data-lucide="bar-chart-3"></i> View Analytics</a>
           </div>
@@ -78,8 +75,10 @@
   <script src="https://unpkg.com/lucide@0.460.0"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1"></script>
   <script src="js/config.js"></script>
+  <script src="js/guard.js"></script>
   <script src="js/demo-data.js"></script>
   <script src="js/main.js"></script>
+  <script src="js/food-store.js"></script>
   <script src="js/dashboard.js"></script>
 </body>
 </html>

@@ -5,6 +5,8 @@ let foods = [];
 let currentPage = 1;
 let pendingAction = null;
 
+const USE_REAL = typeof FOODS_REAL !== "undefined" && FOODS_REAL;
+
 function daysFromToday(n) {
   const d = new Date();
   d.setDate(d.getDate() + n);
@@ -40,9 +42,33 @@ function readStore(key, fallback) {
   }
 }
 
+// Ids and names of foods that are no longer in the kitchen
+function getGoneInfo() {
+  const consumed = readStore("demoConsumed", []);
+  const donations = readStore("demoDonations", []);
+  const ids = (Array.isArray(consumed) ? consumed : []).map(String);
+  const names = [];
+  (Array.isArray(donations) ? donations : [])
+    .filter(d => d && d.status !== "Cancelled")
+    .forEach(d => {
+      const id = d.foodId ?? d.food_id ?? d.itemId ?? d.sourceId;
+      if (id !== undefined && id !== null) {
+        ids.push(String(id));
+      } else {
+        const name = d.name ?? d.foodName ?? d.food_name ?? d.food;
+        if (name) names.push(String(name).trim().toLowerCase());
+      }
+    });
+  return { ids, names };
+}
+
 async function loadFoods() {
   try {
-    if (DEMO_MODE) {
+    if (USE_REAL) {
+      // Real mode: her backend
+      const batches = await realFetch("/batches");
+      foods = (Array.isArray(batches) ? batches : []).map(batchToFood);
+    } else if (DEMO_MODE) {
       const added = readStore("demoFoods", []);
       const edits = readStore("demoEdits", {});
       foods = DEMO_FOODS.concat(Array.isArray(added) ? added : [])
@@ -62,6 +88,15 @@ async function loadFoods() {
       unit: f.unit || "pcs",
       quantity: f.quantity ?? 1
     })).filter(f => f && f.name && f.expiry_date);
+
+    // Hide consumed, wasted, deleted and donated items (demo mode only)
+    if (DEMO_MODE && !USE_REAL) {
+      const gone = getGoneInfo();
+      foods = foods.filter(f =>
+        !gone.ids.includes(String(f.id)) &&
+        !gone.names.includes(String(f.name).trim().toLowerCase())
+      );
+    }
 
     foods.forEach(f => { f.days = daysLeft(f.expiry_date); f.status = getStatus(f.days); });
     render();
@@ -184,12 +219,25 @@ function askConfirm(id, type) {
   document.getElementById("confirmTitle").textContent = a.title;
   document.getElementById("confirmText").textContent = a.text;
   pendingAction = async () => {
-    if (!DEMO_MODE) {
+    if (USE_REAL) {
+      // Real mode: consume = SOLD, waste = EXPIRED, delete = remove
+      try {
+        if (type === "consume") await setRealFoodStatus(id, "SOLD");
+        else if (type === "waste") await setRealFoodStatus(id, "EXPIRED");
+        else await deleteRealFood(id);
+      } catch (err) {
+        showToast(err.message || "Action failed", "error");
+        return;
+      }
+    } else if (!DEMO_MODE) {
       const result = await a.api(id);
       if (!result) return;
     } else {
-      const added = readStore("demoFoods", []);
-      localStorage.setItem("demoFoods", JSON.stringify(added.filter(f => f.id !== id)));
+      // Remember that this item is gone so every page hides it
+      const gone = readStore("demoConsumed", []);
+      const list = Array.isArray(gone) ? gone : [];
+      if (!list.map(String).includes(String(id))) list.push(id);
+      localStorage.setItem("demoConsumed", JSON.stringify(list));
     }
     foods = foods.filter(f => f.id !== id);
     render();
