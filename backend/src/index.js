@@ -11,6 +11,7 @@ import donationRoutes from "./routes/donations.js";
 import suggestionRoutes from "./routes/suggestions.js";
 import recipeRoutes from "./routes/recipes.js";
 import statsRoutes from "./routes/stats.js";
+import dealsRoutes from "./routes/deals.js";
 import { startJobs } from "./jobs.js";
 
 const app = express();
@@ -28,6 +29,7 @@ app.use("/api/donations", donationRoutes);
 app.use("/api/suggestions", suggestionRoutes);
 app.use("/api/recipes", recipeRoutes);
 app.use("/api/stats", statsRoutes);
+app.use("/api/deals", dealsRoutes);
 
 const PORT = process.env.PORT || 4000;
 app.listen(PORT, () => {
