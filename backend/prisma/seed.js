@@ -33,8 +33,8 @@ const batches = [
 ];
 
 const ngos = [
-  { name: "Annadaan Foundation", contact: "9123456780", address: "Temple Street, Shivamogga" },
-  { name: "Seva Kitchen", contact: "9988776655", address: "Gandhi Nagar, Bengaluru" },
+  { name: "Annadaan Foundation", contact: "9123456780", address: "Temple Street, Shivamogga", latitude: 13.9299, longitude: 75.5681 },
+  { name: "Seva Kitchen", contact: "9988776655", address: "Gandhi Nagar, Bengaluru", latitude: 12.9767, longitude: 77.5713 },
 ];
 
 async function main() {
@@ -71,12 +71,14 @@ async function main() {
     });
   }
 
-  // Add demo NGOs only if they don't exist yet
+  // Add demo NGOs, or update them with coordinates if they already exist
   for (const n of ngos) {
     const exists = await prisma.ngo.findFirst({ where: { name: n.name } });
-    if (!exists) await prisma.ngo.create({ data: n });
+    if (exists) await prisma.ngo.update({ where: { id: exists.id }, data: n });
+    else await prisma.ngo.create({ data: n });
   }
-    // ---- Older history so the waste trend chart has several weeks ----
+
+  // ---- Older history so the waste trend chart has several weeks ----
   const ngo = await prisma.ngo.findFirst();
 
   // Monday of the current week
@@ -128,6 +130,7 @@ async function main() {
       },
     });
   }
+
   console.log(`Seeded demo data for store ${storeId}`);
 }
 
