@@ -53,6 +53,8 @@ model Ngo {
   contact   String
   address   String
   donations Donation[]
+  latitude  Float?
+  longitude Float?
 }
 
 model Donation {
