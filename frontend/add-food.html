@@ -12,18 +12,30 @@
 </head>
 <body>
   <div id="sidebar-root"></div>
+<<<<<<< HEAD
   <div class="main-area">
     <div id="topbar-root"></div>
     <main class="content">
       <div class="mb-4">
         <h1 class="page-title">Add Food</h1>
         <p class="page-subtitle">Just type the food name. We detect the rest automatically.</p>
+=======
+
+  <div class="main-area">
+    <div id="topbar-root"></div>
+
+    <main class="content">
+      <div class="mb-4">
+        <h1 class="page-title">Add Food</h1>
+        <p class="page-subtitle">Add a new item so we can track its expiry for you.</p>
+>>>>>>> 8e5ff3363d3439f20900c42471df74a49efe6e1d
       </div>
 
       <div class="card-fs">
         <form id="foodForm" novalidate>
           <div class="row g-3">
 
+<<<<<<< HEAD
             <div class="col-12">
               <label for="name" class="form-label">Food name <span class="req">*</span></label>
               <input type="text" id="name" class="form-control form-control-lg" maxlength="60" placeholder="e.g. Dairy Milk, Paneer, Tomatoes" autocomplete="off">
@@ -60,6 +72,18 @@
               <label for="category" class="form-label">Category</label>
               <select id="category" class="form-select">
                 <option value="">Auto-detect</option>
+=======
+            <div class="col-md-6">
+              <label for="name" class="form-label">Food name <span class="req">*</span></label>
+              <input type="text" id="name" class="form-control" placeholder="e.g. Milk" maxlength="60">
+              <div class="invalid-feedback">Please enter the food name.</div>
+            </div>
+
+            <div class="col-md-6">
+              <label for="category" class="form-label">Category <span class="req">*</span></label>
+              <select id="category" class="form-select">
+                <option value="">Choose a category</option>
+>>>>>>> 8e5ff3363d3439f20900c42471df74a49efe6e1d
                 <option>Fruits</option><option>Vegetables</option><option>Dairy</option>
                 <option>Grains</option><option>Bakery</option><option>Meat</option>
                 <option>Seafood</option><option>Frozen food</option><option>Packaged food</option><option>Other</option>
@@ -67,16 +91,52 @@
               <div class="invalid-feedback">Please choose a category.</div>
             </div>
 
+<<<<<<< HEAD
             <div class="col-md-4">
               <label for="storage" class="form-label">Storage</label>
               <select id="storage" class="form-select">
                 <option value="">Auto-detect</option>
+=======
+            <div class="col-6 col-md-3">
+              <label for="quantity" class="form-label">Quantity <span class="req">*</span></label>
+              <input type="number" id="quantity" class="form-control" min="0" step="any" placeholder="1">
+              <div class="invalid-feedback">Enter a quantity greater than 0.</div>
+            </div>
+
+            <div class="col-6 col-md-3">
+              <label for="unit" class="form-label">Unit <span class="req">*</span></label>
+              <select id="unit" class="form-select">
+                <option value="">Unit</option>
+                <option>kg</option><option>g</option><option>L</option><option>ml</option>
+                <option>pcs</option><option>pack</option>
+              </select>
+              <div class="invalid-feedback">Choose a unit.</div>
+            </div>
+
+            <div class="col-md-3">
+              <label for="purchaseDate" class="form-label">Purchase date <span class="req">*</span></label>
+              <input type="date" id="purchaseDate" class="form-control">
+              <div class="invalid-feedback">Choose the purchase date.</div>
+            </div>
+
+            <div class="col-md-3">
+              <label for="expiryDate" class="form-label">Expiry date <span class="req">*</span></label>
+              <input type="date" id="expiryDate" class="form-control">
+              <div class="invalid-feedback" id="expiryError">Choose the expiry date.</div>
+            </div>
+
+            <div class="col-md-6">
+              <label for="storage" class="form-label">Storage location <span class="req">*</span></label>
+              <select id="storage" class="form-select">
+                <option value="">Where is it stored?</option>
+>>>>>>> 8e5ff3363d3439f20900c42471df74a49efe6e1d
                 <option>Refrigerator</option><option>Freezer</option><option>Pantry</option>
                 <option>Kitchen shelf</option><option>Other</option>
               </select>
               <div class="invalid-feedback">Choose a storage location.</div>
             </div>
 
+<<<<<<< HEAD
             <div class="col-md-4">
               <label for="price" class="form-label">Price (₹)</label>
               <input type="number" id="price" class="form-control" min="0" step="any">
@@ -90,19 +150,48 @@
 
             <div class="col-md-6">
               <div class="image-preview" id="imagePreview"><span style="font-size:3rem">🍽️</span></div>
+=======
+            <div class="col-md-6">
+              <label for="price" class="form-label">Estimated price (₹)</label>
+              <input type="number" id="price" class="form-control" min="0" step="any" placeholder="0">
+              <div class="invalid-feedback">Price cannot be negative.</div>
+            </div>
+
+            <div class="col-md-6">
+              <label for="image" class="form-label">Food image (optional)</label>
+              <input type="file" id="image" class="form-control" accept="image/png, image/jpeg, image/webp">
+              <div class="invalid-feedback" id="imageError">Choose a PNG, JPG or WEBP image under 2 MB.</div>
+              <div class="form-text">Max 2 MB. PNG, JPG or WEBP.</div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="image-preview" id="imagePreview">
+                <span class="text-muted small">Image preview appears here</span>
+              </div>
+>>>>>>> 8e5ff3363d3439f20900c42471df74a49efe6e1d
             </div>
 
             <div class="col-12">
               <label for="notes" class="form-label">Notes</label>
+<<<<<<< HEAD
               <textarea id="notes" class="form-control" rows="2" maxlength="300"></textarea>
             </div>
+=======
+              <textarea id="notes" class="form-control" rows="3" maxlength="300" placeholder="Anything to remember? e.g. opened on Monday"></textarea>
+            </div>
+
+>>>>>>> 8e5ff3363d3439f20900c42471df74a49efe6e1d
           </div>
 
           <div class="alert alert-danger mt-3 d-none" id="formError"></div>
 
           <div class="d-flex justify-content-end gap-2 mt-4">
             <a href="inventory.html" class="btn-fs btn-fs-outline">Cancel</a>
+<<<<<<< HEAD
             <button type="submit" class="btn-fs" id="saveBtn">Add to Inventory</button>
+=======
+            <button type="submit" class="btn-fs" id="saveBtn">Save Food</button>
+>>>>>>> 8e5ff3363d3439f20900c42471df74a49efe6e1d
           </div>
         </form>
       </div>
@@ -112,11 +201,17 @@
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0"></script>
   <script src="js/config.js"></script>
+<<<<<<< HEAD
   <script src="js/guard.js"></script>
   <script src="js/demo-data.js"></script>
   <script src="js/main.js"></script>
   <script src="js/food-store.js"></script>
   <script src="js/food-ai.js"></script>
   <script src="js/add-food.js"></script>
+=======
+  <script src="js/demo-data.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/food-form.js"></script>
+>>>>>>> 8e5ff3363d3439f20900c42471df74a49efe6e1d
 </body>
 </html>
