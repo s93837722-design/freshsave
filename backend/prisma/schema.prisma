@@ -8,11 +8,13 @@ datasource db {
 }
 
 model Store {
-  id      Int     @id @default(autoincrement())
-  name    String
-  address String?
-  users   User[]
-  batches Batch[]
+  id        Int     @id @default(autoincrement())
+  name      String
+  address   String?
+  latitude  Float?
+  longitude Float?
+  users     User[]
+  batches   Batch[]
 }
 
 model User {
