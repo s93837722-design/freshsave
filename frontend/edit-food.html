@@ -19,7 +19,7 @@
     <main class="content">
       <div class="mb-4">
         <h1 class="page-title">Edit Food</h1>
-        <p class="page-subtitle">Update quantity, expiry, storage, price, image or notes.</p>
+        <p class="page-subtitle">Update quantity, storage, price, image or notes. The expiry date is locked to keep records accurate.</p>
       </div>
 
       <div class="card-fs">
@@ -66,9 +66,10 @@
             </div>
 
             <div class="col-md-3">
-              <label for="expiryDate" class="form-label">Expiry date <span class="req">*</span></label>
-              <input type="date" id="expiryDate" class="form-control">
+              <label for="expiryDate" class="form-label">Expiry date 🔒</label>
+              <input type="date" id="expiryDate" class="form-control" disabled>
               <div class="invalid-feedback" id="expiryError">Choose the expiry date.</div>
+              <div class="form-text">Locked. To correct a wrong date, delete the item and add it again.</div>
             </div>
 
             <div class="col-md-6">
@@ -91,47 +92,3 @@
               <label for="image" class="form-label">Change image (optional)</label>
               <input type="file" id="image" class="form-control" accept="image/png, image/jpeg, image/webp">
               <div class="invalid-feedback">Choose a PNG, JPG or WEBP image under 2 MB.</div>
-              <div class="form-text">Leave empty to keep the current image.</div>
-            </div>
-
-            <div class="col-md-6">
-              <div class="image-preview" id="imagePreview">
-                <span class="text-muted small">No image</span>
-              </div>
-            </div>
-
-            <div class="col-12">
-              <label for="notes" class="form-label">Notes</label>
-              <textarea id="notes" class="form-control" rows="3" maxlength="300"></textarea>
-            </div>
-
-          </div>
-
-          <div class="alert alert-danger mt-3 d-none" id="formError"></div>
-
-          <div class="d-flex justify-content-end gap-2 mt-4">
-            <a href="inventory.html" class="btn-fs btn-fs-outline">Cancel</a>
-            <button type="submit" class="btn-fs" id="saveBtn">Save Changes</button>
-          </div>
-        </form>
-      </div>
-    </main>
-  </div>
-
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-  <script src="https://unpkg.com/lucide@0.460.0"></script>
-  <script src="js/config.js"></script>
-  <script src="js/demo-data.js"></script>
-  <script src="js/main.js"></script>
-  <script src="js/edit-food.js"></script>
-</body>
-</html>
-<script src="js/guard.js"></script>
-<script src="js/guard.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-<script src="https://unpkg.com/lucide@0.460.0"></script>
-<script src="js/config.js"></script>
-<script src="js/guard.js"></script>
-<script src="js/demo-data.js"></script>
-<script src="js/main.js"></script>
-<script src="js/edit-food.js"></script>
