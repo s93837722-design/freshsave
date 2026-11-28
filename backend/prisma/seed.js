@@ -76,7 +76,58 @@ async function main() {
     const exists = await prisma.ngo.findFirst({ where: { name: n.name } });
     if (!exists) await prisma.ngo.create({ data: n });
   }
+    // ---- Older history so the waste trend chart has several weeks ----
+  const ngo = await prisma.ngo.findFirst();
 
+  // Monday of the current week
+  const monday = new Date();
+  monday.setHours(0, 0, 0, 0);
+  monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
+
+  // Index 0 = 7 weeks ago ... index 6 = last week
+  const expiredPerWeek = [30, 26, 22, 18, 15, 11, 9];
+  const donatedPerWeek = [5, 12, 18, 25, 30, 34, 38];
+  const productList = Object.values(productIds);
+
+  for (let i = 0; i < 7; i++) {
+    const weeksAgo = 7 - i;
+    const when = new Date(monday);
+    when.setDate(when.getDate() - weeksAgo * 7 + 2); // Wednesday of that week
+    when.setHours(12, 0, 0, 0);
+
+    // Stock that expired that week
+    await prisma.batch.create({
+      data: {
+        productId: productList[i % productList.length],
+        storeId,
+        quantity: expiredPerWeek[i],
+        price: 30,
+        expiryDate: when,
+        status: "EXPIRED",
+      },
+    });
+
+    // A donation completed that week
+    const donated = await prisma.batch.create({
+      data: {
+        productId: productList[(i + 3) % productList.length],
+        storeId,
+        quantity: 0,
+        price: 30,
+        expiryDate: when,
+        status: "DONATED",
+      },
+    });
+    await prisma.donation.create({
+      data: {
+        batchId: donated.id,
+        ngoId: ngo.id,
+        quantity: donatedPerWeek[i],
+        status: "PICKED_UP",
+        createdAt: when,
+      },
+    });
+  }
   console.log(`Seeded demo data for store ${storeId}`);
 }
 
