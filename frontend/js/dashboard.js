@@ -15,7 +15,7 @@ async function loadDashboard() {
 }
 
 function renderAll() {
-  document.getElementById("userName").textContent = dashboardData.user.name.split(" ")[0];
+  let fsUser = {}; try { fsUser = JSON.parse(localStorage.getItem("demoUser") || "{}"); } catch (e) {} document.getElementById("userName").textContent = ((fsUser.name || "there") + "").split(" ")[0];
   document.getElementById("savedKg").textContent = dashboardData.savedKg;
   renderStatCards();
   renderExpiring();
