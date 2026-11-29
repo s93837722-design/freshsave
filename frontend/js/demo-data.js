@@ -1,7 +1,7 @@
 // Demo data. Never mix this with real API code.
 // The shape matches what the Flask API should return from GET /api/dashboard.
 const DEMO_DATA = {
-  user: { name: "Aarav Sharma" },
+  user: { name: "Samruddhi Sharma" },
   summary: {
     total: { value: 48, trend: 12 },
     expiring: { value: 7, trend: -5 },
