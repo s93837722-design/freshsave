@@ -62,6 +62,22 @@ async function realFetch(path, options = {}) {
   }
   return data;
 }
+const NAME_EMOJI = {
+  milk: "🥛", paneer: "🧀", cheese: "🧀", curd: "🥣", yogurt: "🥣", butter: "🧈",
+  tomato: "🍅", tomatoes: "🍅", potato: "🥔", potatoes: "🥔", onion: "🧅",
+  carrot: "🥕", lettuce: "🥬", spinach: "🥬", cabbage: "🥬", corn: "🌽",
+  apple: "🍎", apples: "🍎", banana: "🍌", mango: "🥭", orange: "🍊", grapes: "🍇",
+  bread: "🍞", egg: "🥚", eggs: "🥚", chicken: "🍗", fish: "🐟", rice: "🍚",
+  chocolate: "🍫", dairymilk: "🍫", biscuit: "🍪", juice: "🧃", peas: "🫛"
+};
+
+function nameEmoji(name) {
+  const n = String(name || "").toLowerCase();
+  for (const key in NAME_EMOJI) {
+    if (n.includes(key)) return NAME_EMOJI[key];
+  }
+  return "";
+}
 
 // Her batch -> the food shape your pages already use
 function batchToFood(b) {
@@ -71,7 +87,7 @@ function batchToFood(b) {
     id: b.id,
     name: p.name || "Unknown",
     barcode: b.barcode || p.barcode,
-    emoji: CATEGORY_EMOJI[category] || "🍽️",
+        emoji: nameEmoji(p.name) || CATEGORY_EMOJI[category] || "🍽️",
     category,
     quantity: b.quantity,
     unit: "pcs",
