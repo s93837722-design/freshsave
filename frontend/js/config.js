@@ -1,4 +1,4 @@
-const DEMO_MODE = true;
+﻿const DEMO_MODE = true;
 
 // Login and register use the real backend when this is true
 const AUTH_REAL = true;
@@ -7,7 +7,7 @@ const AUTH_REAL = true;
 const FOODS_REAL = true;
 
 // Her backend (keep the server running with npm run dev)
-const API_BASE_URL = "https://sleeps-scoop-dancing-soil.trycloudflare.com/api";
+const API_BASE_URL = "https://freshsave-7nh7.onrender.com/api";
 
 // Expiry thresholds (days)
 const STATUS_THRESHOLDS = { urgent: 2, soon: 5 };
