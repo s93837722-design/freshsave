@@ -20,6 +20,12 @@ const RECIPES = [
   ["Fried rice", "🍚", ["rice", "carrot", "peas", "beans", "egg"], "20 min"]
 ];
 
+// sweets are not cooking ingredients
+const NOT_INGREDIENTS = /dairy\s*milk|chocolate|kitkat|ice\s*cream/i;
+
+const IS_REAL = typeof FOODS_REAL !== "undefined" && FOODS_REAL;
+const GONE_STATUS = ["SOLD", "CONSUMED", "EXPIRED", "WASTED", "DONATED"];
+
 let foods = [];
 
 function barColor(f) { return f.days < 0 ? "#d64545" : f.days <= 3 ? "#e8892b" : "#2e9d5f"; }
@@ -91,8 +97,7 @@ function renderList() {
 
 function renderRecipes() {
   const box = document.getElementById("cfRecipes");
-  const urgent = foods.filter(f => f.days >= 0 && f.days <= 7);
-  const names = urgent.map(f => f.name.toLowerCase());
+  const urgent = foods.filter(f => f.days >= 0 && f.days <= 7 && !NOT_INGREDIENTS.test(f.name));
 
   const matches = RECIPES.map(([name, emoji, keys, time]) => {
     const used = urgent.filter(f => keys.some(k => f.name.toLowerCase().includes(k)));
@@ -101,7 +106,7 @@ function renderRecipes() {
     .sort((a, b) => b.used.length - a.used.length)
     .slice(0, 5);
 
-  if (!names.length || !matches.length) {
+  if (!matches.length) {
     box.innerHTML = `<p class="text-muted mb-0">Add foods that expire soon and we will suggest recipes.</p>`;
     return;
   }
@@ -123,15 +128,23 @@ function renderAll() {
   if (window.lucide) lucide.createIcons();
 }
 
-function markConsumed(id) {
-  if (DEMO_MODE) {
-    const added = storeRead("demoFoods", []);
-    localStorage.setItem("demoFoods", JSON.stringify(added.filter(f => String(f.id) !== String(id))));
-    const hidden = storeRead("demoConsumed", []);
-    hidden.push(String(id));
-    localStorage.setItem("demoConsumed", JSON.stringify(hidden));
-  } else {
-    apiPost(`/foods/${id}/consume`);
+async function markConsumed(id) {
+  try {
+    if (IS_REAL) {
+      await setRealFoodStatus(id, "SOLD");
+    } else if (DEMO_MODE) {
+      const added = storeRead("demoFoods", []);
+      localStorage.setItem("demoFoods", JSON.stringify(added.filter(f => String(f.id) !== String(id))));
+      const hidden = storeRead("demoConsumed", []);
+      hidden.push(String(id));
+      localStorage.setItem("demoConsumed", JSON.stringify(hidden));
+    } else {
+      const result = await apiPost(`/foods/${id}/consume`);
+      if (!result) return;
+    }
+  } catch (err) {
+    showToast(err.message || "Could not update item.", "error");
+    return;
   }
   foods = foods.filter(f => String(f.id) !== String(id));
   renderAll();
@@ -141,8 +154,9 @@ function markConsumed(id) {
 (async function init() {
   try {
     foods = await loadAllFoods();
-    if (DEMO_MODE) {
-      const hidden = storeRead("demoConsumed", []);
+    foods = foods.filter(f => !GONE_STATUS.includes(String(f.status || "").toUpperCase()));
+    if (!IS_REAL && DEMO_MODE) {
+      const hidden = storeRead("demoConsumed", []).map(String);
       foods = foods.filter(f => !hidden.includes(String(f.id)));
     }
   } catch (err) {
