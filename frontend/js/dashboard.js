@@ -58,16 +58,6 @@ function buildDashboardData(foods) {
     .filter(f => f.days_remaining >= 0 && f.days_remaining <= soon)
     .sort((a, b) => a.days_remaining - b.days_remaining);
 
-  // last 6 weeks, grouped by expiry date
-  const labels = [], c = [], w = [];
-  for (let k = 5; k >= 0; k--) {
-    const start = -(k + 1) * 7, end = -k * 7;
-    labels.push(k === 0 ? "This week" : `${k}w ago`);
-    const inWeek = f => f.days_remaining > start && f.days_remaining <= end;
-    c.push(consumed.filter(inWeek).length);
-    w.push(wasted.filter(inWeek).length);
-  }
-
   // demo mode keeps donations in localStorage, so count them here
   let demoDonatedCount = 0;
   try {
@@ -75,7 +65,9 @@ function buildDashboardData(foods) {
       demoDonatedCount = (JSON.parse(localStorage.getItem("demoDonations")) || []).length;
     }
   } catch (e) {}
+
   return {
+    activeItems: active,
     savedKg: ((consumed.length + donated.length + demoDonatedCount) * 0.5).toFixed(1),
     summary: {
       total: { value: active.length, trend: 0 },
@@ -91,13 +83,14 @@ function buildDashboardData(foods) {
       .map(f => ({
         ...f,
         priority_score: Math.max(10, Math.min(100, 100 - Math.max(f.days_remaining, 0) * 7))
-      })),
-    trend: { labels, consumed: c, wasted: w }
+      }))
   };
 }
 
 function renderAll() {
-  let fsUser = {}; try { fsUser = JSON.parse(localStorage.getItem("demoUser") || "{}"); } catch (e) {} document.getElementById("userName").textContent = ((fsUser.name || "there") + "").split(" ")[0];
+  let fsUser = {};
+  try { fsUser = JSON.parse(localStorage.getItem("demoUser") || "{}"); } catch (e) {}
+  document.getElementById("userName").textContent = ((fsUser.name || "there") + "").split(" ")[0];
   document.getElementById("savedKg").textContent = dashboardData.savedKg;
   renderStatCards();
   renderExpiring();
@@ -176,20 +169,34 @@ function renderConsumeFirst() {
   }).join("");
 }
 
-// ---------- 5. Chart.js line chart ----------
+// ---------- 5. Stock by Time Left chart ----------
 function renderTrendChart() {
-  const t = dashboardData.trend;
+  const counts = [0, 0, 0, 0];
+  dashboardData.activeItems.forEach(item => {
+    const days = item.days_remaining;
+    if (days < 0) counts[0]++;
+    else if (days <= 2) counts[1]++;
+    else if (days <= 7) counts[2]++;
+    else counts[3]++;
+  });
+
   if (trendChart) trendChart.destroy();
   trendChart = new Chart(document.getElementById("trendChart"), {
-    type: "line",
+    type: "bar",
     data: {
-      labels: t.labels,
-      datasets: [
-        { label: "Consumed", data: t.consumed, borderColor: "#3f8f5b", backgroundColor: "rgba(63,143,91,0.12)", fill: true, tension: 0.4 },
-        { label: "Wasted", data: t.wasted, borderColor: "#d64545", backgroundColor: "rgba(214,69,69,0.1)", fill: true, tension: 0.4 }
-      ]
+      labels: ["Expired", "0–2 days", "3–7 days", "8+ days"],
+      datasets: [{
+        label: "Items",
+        data: counts,
+        backgroundColor: ["#d64545", "#f08c2e", "#e6b93d", "#3f8f5b"]
+      }]
     },
-    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "bottom" } } }
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+    }
   });
 }
 
@@ -206,8 +213,10 @@ async function markConsumed(id) {
   }
   dashboardData.consumeFirst = dashboardData.consumeFirst.filter(i => String(i.id) !== String(id));
   dashboardData.expiringSoon = dashboardData.expiringSoon.filter(i => String(i.id) !== String(id));
+  dashboardData.activeItems = dashboardData.activeItems.filter(i => String(i.id) !== String(id));
   renderExpiring();
   renderConsumeFirst();
+  renderTrendChart();
   showToast("Marked as consumed. Great job! 🌱");
 }
 
