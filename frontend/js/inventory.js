@@ -154,7 +154,8 @@ function renderSummary() {
 
 function foodThumb(f) {
   if (f.image_url) return `<img src="${f.image_url}" alt="${f.name}">`;
-  return f.emoji || "🍽️";
+  const found = typeof detectFood === "function" ? detectFood(f.name) : null;
+  return (found && found.emoji) || f.emoji || "🍽️";
 }
 
 function renderTable() {
@@ -256,4 +257,13 @@ document.getElementById("confirmYes").addEventListener("click", async () => {
   document.getElementById(id).addEventListener("input", () => { currentPage = 1; renderTable(); lucide.createIcons(); });
 });
 
-loadFoods();
+// load the icon detector first (if the page hasn't), then show the list
+if (typeof detectFood === "function") {
+  loadFoods();
+} else {
+  const script = document.createElement("script");
+  script.src = "js/food-ai.js";
+  script.onload = loadFoods;
+  script.onerror = loadFoods;
+  document.body.appendChild(script);
+}
