@@ -7,6 +7,7 @@ const field = id => document.getElementById(id);
 
 let detected = null;
 let newImageData = "";
+let timer;
 const touched = { category: false, storage: false, unit: false, expiry: false, quantity: false };
 
 field("purchaseDate").value = toLocalISO(new Date());
@@ -42,7 +43,6 @@ function updateExpiry() {
   field("expiryDate").value = addDaysTo(field("purchaseDate").value, detected.shelf);
 }
 
-let timer;
 field("name").addEventListener("input", () => {
   clearTimeout(timer);
   timer = setTimeout(applyDetection, 250);
@@ -123,6 +123,21 @@ form.querySelectorAll("input, select, textarea").forEach(el => {
   el.addEventListener("input", () => el.classList.remove("is-invalid"));
 });
 
+// ---------- Clear form for the next item ----------
+function resetForNextItem() {
+  clearTimeout(timer);
+  form.reset();
+  detected = null;
+  newImageData = "";
+  Object.keys(touched).forEach(key => { touched[key] = false; });
+  field("purchaseDate").value = toLocalISO(new Date());
+  field("detectBox").innerHTML = "";
+  field("imagePreview").innerHTML = `<span style="font-size:3rem">🍽️</span>`;
+  saveBtn.disabled = false;
+  saveBtn.textContent = "Add to Inventory";
+  field("name").focus();
+}
+
 // ---------- Save ----------
 async function postFood(formData) {
   try {
@@ -163,22 +178,22 @@ form.addEventListener("submit", async event => {
 
   let saved = true;
   if (typeof FOODS_REAL !== "undefined" && FOODS_REAL) {
-  // Real mode: her backend (creates the product, then the batch)
-  try {
-    await createRealFood({
-      name: item.name,
-      category: item.category,
-      quantity: item.quantity,
-      expiry_date: item.expiry_date,
-      price: item.price
-    });
-  } catch (err) {
-    const box = field("formError");
-    box.textContent = err.message || "Could not save. Is the server running?";
-    box.classList.remove("d-none");
-    saved = false;
-  }
-} else if (DEMO_MODE) {
+    // Real mode: her backend (creates the product, then the batch)
+    try {
+      await createRealFood({
+        name: item.name,
+        category: item.category,
+        quantity: item.quantity,
+        expiry_date: item.expiry_date,
+        price: item.price
+      });
+    } catch (err) {
+      const box = field("formError");
+      box.textContent = err.message || "Could not save. Is the server running?";
+      box.classList.remove("d-none");
+      saved = false;
+    }
+  } else if (DEMO_MODE) {
     try {
       let list = [];
       try { list = JSON.parse(localStorage.getItem("demoFoods") || "[]"); } catch (e) { list = []; }
@@ -206,8 +221,8 @@ form.addEventListener("submit", async event => {
   }
 
   if (saved) {
-    showToast(`${item.name} added! 🌱`);
-    setTimeout(() => { window.location.href = "inventory.html"; }, 1000);
+    showToast(`${item.name} added! Add the next one. 🌱`);
+    resetForNextItem();
   } else {
     saveBtn.disabled = false;
     saveBtn.textContent = "Add to Inventory";
