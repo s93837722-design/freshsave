@@ -167,3 +167,36 @@ async function loadAllFoods() {
   foods.forEach(f => { f.days = storeDaysLeft(f.expiry_date); });
   return foods;
 }
+// ---------- Correct food icons on every page ----------
+(function () {
+  // order matters: more specific names come first
+  const icons = [
+    ["🍫", "dairy ?milk|chocolate|kitkat"], ["🍨", "ice ?cream|kulfi"],
+    ["🥜", "peanut|groundnut|almond|cashew|nut"], ["🥛", "butter ?milk|lassi"],
+    ["🍞", "bread|pav"], ["🍪", "biscuit|cookie"], ["🍰", "cake|pastry"],
+    ["🥛", "milk"], ["🥣", "curd|yogh?urt|dahi"], ["🧀", "paneer|cheese"],
+    ["🧈", "butter|ghee"], ["🥚", "egg"], ["🍗", "chicken"], ["🥩", "mutton|meat"],
+    ["🐟", "fish"], ["🦐", "prawn|shrimp"],
+    ["🍚", "rice"], ["🌾", "wheat|atta|flour|ragi|dal"], ["🍜", "noodles|maggi"],
+    ["🍝", "pasta"], ["🫓", "roti|chapati|paratha"],
+    ["🍓", "strawberry|strawberries|strawbery"], ["🍍", "pineapple"], ["🍎", "apple"],
+    ["🍌", "banana"], ["🥭", "mango|mangoes"], ["🍇", "grape"], ["🍊", "orange"],
+    ["🍋", "lemon|lime"], ["🍉", "watermelon"], ["🍒", "cherry|cherries"],
+    ["🥥", "coconut"], ["🥝", "kiwi"], ["🍐", "pear"], ["🍑", "peach"],
+    ["🍅", "tomato"], ["🥔", "potato"], ["🧅", "onion"], ["🧄", "garlic"],
+    ["🥕", "carrot"], ["🌽", "corn"], ["🥒", "cucumber"], ["🍆", "brinjal|eggplant"],
+    ["🌶️", "chilli|chillies|chili"], ["🫑", "capsicum"], ["🥦", "broccoli|cauliflower|gobi"],
+    ["🥬", "spinach|palak|lettuce|cabbage|coriander|methi"], ["🍄", "mushroom"],
+    ["🫛", "peas|pea"], ["🫘", "beans|bean|rajma|chana"],
+    ["🧃", "juice"], ["🍵", "tea"], ["☕", "coffee"], ["🍯", "honey|jam"]
+  ];
+
+  const originalBatchToFood = batchToFood;
+  batchToFood = function (...args) {
+    const food = originalBatchToFood(...args);
+    const match = icons.find(([, words]) =>
+      new RegExp(`\\b(${words})(s|es)?\\b`, "i").test(food.name));
+    if (match) food.emoji = match[0];
+    return food;
+  };
+})();
