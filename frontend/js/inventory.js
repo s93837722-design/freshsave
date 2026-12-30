@@ -154,6 +154,8 @@ function renderSummary() {
 
 function foodThumb(f) {
   if (f.image_url) return `<img src="${f.image_url}" alt="${f.name}">`;
+  // chocolate names that contain "milk"
+  if (/dairy\s*milk|chocolate/i.test(f.name)) return "🍫";
   const found = typeof detectFood === "function" ? detectFood(f.name) : null;
   return (found && found.emoji) || f.emoji || "🍽️";
 }
@@ -266,4 +268,37 @@ if (typeof detectFood === "function") {
   script.onload = loadFoods;
   script.onerror = loadFoods;
   document.body.appendChild(script);
+}
+// ---------- Food icons (this replaces the earlier foodThumb) ----------
+function foodThumb(f) {
+  if (f.image_url) return `<img src="${f.image_url}" alt="${f.name}">`;
+
+  // order matters: longer or more specific names come first
+  const icons = [
+    ["🍫", "dairy ?milk|chocolate|kitkat"], ["🍨", "ice ?cream|kulfi"],
+    ["🥜", "peanut|groundnut|almond|cashew|nut"], ["🥛", "butter ?milk|lassi"],
+    ["🍞", "bread|pav"], ["🍪", "biscuit|cookie"], ["🍰", "cake|pastry"],
+    ["🥛", "milk"], ["🥣", "curd|yogh?urt|dahi"], ["🧀", "paneer|cheese"],
+    ["🧈", "butter|ghee"], ["🥚", "egg"], ["🍗", "chicken"], ["🥩", "mutton|meat"],
+    ["🐟", "fish"], ["🦐", "prawn|shrimp"],
+    ["🍚", "rice"], ["🌾", "wheat|atta|flour|ragi|dal"], ["🍜", "noodles|maggi"],
+    ["🍝", "pasta"], ["🫓", "roti|chapati|paratha"],
+    ["🍓", "strawberry|strawberries|strawbery"], ["🍍", "pineapple"], ["🍎", "apple"],
+    ["🍌", "banana"], ["🥭", "mango|mangoes"], ["🍇", "grape"], ["🍊", "orange"],
+    ["🍋", "lemon|lime"], ["🍉", "watermelon"], ["🍒", "cherry|cherries"],
+    ["🥥", "coconut"], ["🥝", "kiwi"], ["🍐", "pear"], ["🍑", "peach"],
+    ["🍅", "tomato"], ["🥔", "potato"], ["🧅", "onion"], ["🧄", "garlic"],
+    ["🥕", "carrot"], ["🌽", "corn"], ["🥒", "cucumber"], ["🍆", "brinjal|eggplant"],
+    ["🌶️", "chilli|chillies|chili"], ["🫑", "capsicum"], ["🥦", "broccoli|cauliflower|gobi"],
+    ["🥬", "spinach|palak|lettuce|cabbage|coriander|methi"], ["🍄", "mushroom"],
+    ["🫛", "peas|pea"], ["🫘", "beans|bean|rajma|chana"],
+    ["🧃", "juice"], ["🍵", "tea"], ["☕", "coffee"], ["🍯", "honey|jam"]
+  ];
+
+  const match = icons.find(([, words]) =>
+    new RegExp(`\\b(${words})(s|es)?\\b`, "i").test(f.name));
+  if (match) return match[0];
+
+  const found = typeof detectFood === "function" ? detectFood(f.name) : null;
+  return (found && found.emoji) || f.emoji || "🍽️";
 }
